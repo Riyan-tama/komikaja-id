@@ -95,13 +95,51 @@ footer{text-align:center;padding:28px;color:#888;font-size:12px}
 <footer>© 2026 Komikaja.ID · Baca dengan nyaman</footer>
 
 <script>
-const comics=[
+let comics=[
  {title:"Komik Contoh 01",genre:"Action",color:"",type:"Komik berizin",desc:"Tempat untuk menampilkan sinopsis komik yang memiliki izin distribusi."},
  {title:"Komik Contoh 02",genre:"Fantasy",color:"blue",type:"Komik berizin",desc:"Tempat untuk menampilkan cerita fantasi yang boleh diterbitkan."},
  {title:"Komik Contoh 03",genre:"Romance",color:"orange",type:"Referensi sumber",desc:"Katalog referensi. Pembaca akan diarahkan ke sumber asli setelah tautan resmi ditambahkan."},
  {title:"Komik Contoh 04",genre:"Comedy",color:"green",type:"Referensi sumber",desc:"Katalog referensi komik dengan informasi dan tautan sumber asli."}
 ];
-let selectedGenre="Semua";
+let selectedGenre="Semua";const SUPABASE_URL = "https://sfxwlrnuvidzokwrgyay.supabase.co";
+const SUPABASE_KEY = "sb_publishable_XocO82yegiSeazgnENt93g_x72BIk3K";
+
+async function loadComics() {
+  try {
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/comics?select=*&is_published=eq.true&order=created_at.desc`,
+      {
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`
+        }
+      }
+    );
+
+    if (!response.ok) throw new Error("Gagal mengambil data");
+
+    const data = await response.json();
+
+    if (data.length > 0) {
+      comics = data.map(c => ({
+        title: c.title,
+        genre: c.genre || "Lainnya",
+        color: "",
+        type: c.source_type === "reference"
+          ? "Referensi sumber"
+          : "Komik berizin",
+        desc: c.synopsis || "",
+        sourceUrl: c.source_url,
+        cover: c.cover_url
+      }));
+    }
+
+    render();
+  } catch (error) {
+    console.error(error);
+    render();
+  }
+}
 
 function setGenre(genre,button){
  selectedGenre=genre;
@@ -144,7 +182,7 @@ function closeDetail(){
  document.getElementById("detail").style.display="none";
  document.getElementById("katalog").scrollIntoView({behavior:"smooth"});
 }
-render();
+loadComics();
 </script>
 </body>
 </html>
