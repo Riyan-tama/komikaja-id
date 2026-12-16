@@ -115,9 +115,7 @@ async function loadComics() {
         }
       }
     );
-
-    if (!response.ok) throw new Error("Gagal mengambil data");
-
+if (!response.ok) throw new Error(await response.text());
     const data = await response.json();
 
     if (data.length > 0) {
@@ -135,10 +133,10 @@ async function loadComics() {
     }
 
     render();
-  } catch (error) {
-    console.error(error);
-    render();
-  }
+} catch (error) {
+  alert(error.message);
+  render();
+}
 }
 
 function setGenre(genre,button){
